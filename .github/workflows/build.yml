@@ -1,0 +1,31 @@
+name: Build Work Browser
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Zip kholein aur logo lagayein
+        shell: pwsh
+        run: |
+          Expand-Archive profile-browser.zip -DestinationPath app
+          Copy-Item logo1.png app/logo1.png
+      - name: Exe banayein
+        working-directory: app
+        shell: bash
+        run: |
+          npm install
+          npx electron-builder --win portable --publish never \
+            -c.productName="Work Browser" -c.win.icon=logo1.png
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Work-Browser
+          path: app/dist/*.exe
+          if-no-files-found: error
